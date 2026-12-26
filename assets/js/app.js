@@ -196,27 +196,51 @@
       '<ul class="subnav">' + sub + "</ul></li>";
   }
 
+  var STRIPE_INTERACTIVE = '<div class="stripe-interactive" role="region" aria-label="Năm màu ngành Thiếu Nhi Thánh Thể">' +
+    [
+      ["Chiên Con", "Hiền lành"],
+      ["Ấu Nhi", "Ngoan"],
+      ["Thiếu Nhi", "Hy sinh"],
+      ["Nghĩa Sĩ", "Chinh phục"],
+      ["Hiệp Sĩ", "Dấn thân"]
+    ].map(function (b) {
+      return '<a class="st-seg" href="gioi-thieu.html#cac-nganh" aria-label="Ngành ' + b[0] + ' – ' + b[1] + '"><span class="st-tip">' + b[0] + " · " + b[1] + "</span></a>";
+    }).join("") + "</div>";
+  var SACRED_DIV = '<div class="sacred-div" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M16 4v24M8 12h16"/><circle cx="16" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 22l4-3 4 3" opacity=".7"/></svg></div>';
+  var BASILICA_SILHOUETTE = '<svg class="footer-silhouette" viewBox="0 0 1200 90" preserveAspectRatio="xMidYMax slice" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">' +
+    '<path d="M0 88H430V58L444 46V26L450 8L456 26V46L470 58V48H530V38L560 16L590 38V48H650V58L664 46V26L670 8L676 26V46L690 58V88H1200"/>' +
+    '<path d="M450 2V9M447 5H453M670 2V9M667 5H673M560 9V16M557 12H563" stroke-width="1.4"/>' +
+    '<circle cx="560" cy="48" r="8"/><path d="M510 88V68A12 12 0 0 1 534 68V88M548 88V64A12 12 0 0 1 572 64V88M586 88V68A12 12 0 0 1 610 68V88"/>' +
+    '</svg>';
+  var CAT_COLOR = { "tin-xu-doan": "var(--red)", "thong-bao": "var(--gold)", "phung-vu": "var(--season-accent)", "guong-thanh": "var(--n-duong)", "gioi-thieu": "var(--n-la)" };
+
   function shell() {
     var now = new Date(), L = liturgy(now), key = navKey();
     var mastTag = PAGE === "home" ? "h1" : "span";
+    document.documentElement.setAttribute("data-season", L.key || "ordinary");
     $("#site-header").innerHTML =
       '<a class="skip" href="#noi-dung">Bỏ qua, đến nội dung chính</a>' +
       '<div class="utility"><div class="wrap">' +
         '<a class="lit" href="lich-cong-giao.html" title="Mở Lịch Công giáo"><span class="lit-dot" style="background:' + esc(L.color) + '"></span>' + esc(longDate(now)) +
           '<span class="hide-sm">&nbsp;·&nbsp;' + esc(L.name) + "</span></a>" +
         '<nav aria-label="Tiện ích">' +
-          '<button type="button" id="btn-search" aria-expanded="false" aria-controls="searchbar">Tìm kiếm</button>' +
-          '<button type="button" id="btn-theme">Nền tối</button>' +
+          '<button type="button" id="btn-fx" class="btn-fx hide-sm" title="Bật/tắt hiệu ứng không khí mùa lễ">✦ Mùa lễ</button>' +
+          '<button type="button" id="btn-search" aria-expanded="false" aria-controls="searchbar" title="Tìm kiếm nhanh (Ctrl+K)">Tìm kiếm</button>' +
+          '<button type="button" id="btn-theme" title="Chuyển nền sáng/tối (D)">Nền tối</button>' +
           '<a class="hide-sm" href="' + esc(SITE.facebook) + '" target="_blank" rel="noopener">Fanpage</a>' +
         "</nav></div></div>" +
-      '<header class="masthead"><a href="index.html" aria-label="Về trang chủ">' +
-        '<img src="' + esc(SITE.logo) + '" alt="Logo ' + esc(SITE.fullName) + '" width="104" height="104">' +
-        '<span class="mast-text">' +
-          '<span class="mast-pre">' + esc(SITE.pre) + "</span>" +
-          "<" + mastTag + ' class="mast-name">' + esc(SITE.name) + "</" + mastTag + ">" +
-          '<span class="mast-sub">' + esc(SITE.parish) + " · Thành lập năm " + esc(SITE.founded) + "</span>" +
-        "</span>" +
-      "</a></header>" + STRIPE +
+      '<header class="masthead"><div class="wrap mast-wrap">' +
+        '<span class="mast-side left">Thành lập ' + esc(SITE.founded) + "</span>" +
+        '<a href="index.html" aria-label="Về trang chủ">' +
+          '<span class="mast-emblem"><img src="' + esc(SITE.logo) + '" alt="Logo ' + esc(SITE.fullName) + '" width="104" height="104"></span>' +
+          '<span class="mast-text">' +
+            '<span class="mast-pre">' + esc(SITE.pre) + "</span>" +
+            "<" + mastTag + ' class="mast-name">' + esc(SITE.name) + "</" + mastTag + ">" +
+            '<span class="mast-sub">' + esc(SITE.parish) + " · Thành lập năm " + esc(SITE.founded) + "</span>" +
+          "</span>" +
+        "</a>" +
+        '<span class="mast-side right">Giáo phận Thái Bình</span>' +
+      "</div></header>" + STRIPE_INTERACTIVE +
       '<nav class="mainnav" id="mainnav" aria-label="Menu chính"><div class="wrap">' +
         '<a class="nav-mini-logo" href="index.html" aria-label="Trang chủ" tabindex="-1"><img src="' + esc(SITE.logo) + '" alt="" width="32" height="32"></a>' +
         '<button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-list">Mục lục ☰</button>' +
@@ -227,7 +251,7 @@
         '<button class="btn" type="submit">Tìm</button></form><div class="search-suggest" id="search-suggest" hidden></div></div></div>';
 
     $("#site-footer").innerHTML =
-      '<footer class="footer">' + STRIPE + '<div class="wrap inner">' +
+      '<footer class="footer">' + STRIPE + BASILICA_SILHOUETTE + '<div class="wrap inner">' +
         '<div class="brand"><img src="' + esc(SITE.logo) + '" alt="Logo ' + esc(SITE.fullName) + '" width="72" height="72"><div><p class="name">' + esc(SITE.fullName) + "</p><p>" + esc(SITE.parish) +
           ". Thành lập năm " + esc(SITE.founded) + ".</p><p>Giáo dục, phát triển thế hệ trẻ qua học Giáo lý và hoạt động tình nguyện.</p></div></div>" +
         "<div><h4>Chuyên mục</h4><ul>" + Object.keys(CATS).map(function (k) { return '<li><a href="chuyen-muc.html?c=' + k + '">' + esc(CATS[k]) + "</a></li>"; }).join("") +
@@ -240,7 +264,8 @@
           (SITE.youtube ? '<li><a href="' + esc(SITE.youtube) + '" target="_blank" rel="noopener">YouTube Đền Thánh</a></li>' : "") +
           '<li><a href="lien-he.html">Gửi lời nhắn</a></li></ul></div>' +
       '</div><div class="wrap bottom"><span>© ' + now.getFullYear() + " " + esc(SITE.fullName) + " – " + esc(SITE.parish) + "</span><span>Cầu nguyện · Rước Lễ · Hy sinh · Làm việc tông đồ</span></div></footer>" +
-      '<button class="to-top" id="to-top" aria-label="Lên đầu trang">↑</button><div class="toast" id="toast" role="status" aria-live="polite"></div>';
+      '<button class="to-top" id="to-top" aria-label="Lên đầu trang"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="tt-bg" cx="22" cy="22" r="20"/><circle class="tt-fg" id="tt-ring" cx="22" cy="22" r="20"/></svg><span>↑</span></button>' +
+      '<div class="toast" id="toast" role="status" aria-live="polite"></div>';
 
     var nav = $("#mainnav"), tg = $("#nav-toggle");
     tg.addEventListener("click", function () { var o = nav.classList.toggle("open"); tg.setAttribute("aria-expanded", o); });
@@ -299,21 +324,48 @@
     function isDark() { var t = document.documentElement.getAttribute("data-theme"); return t === "dark" || (!t && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); }
     function setTheme(t) { if (t) document.documentElement.setAttribute("data-theme", t); bt.textContent = isDark() ? "Nền sáng" : "Nền tối"; }
     setTheme(store("theme"));
-    bt.addEventListener("click", function () {
-      var n = isDark() ? "light" : "dark"; store("theme", n); setTheme(n);
-      document.dispatchEvent(new CustomEvent("tntt:theme", { detail: { dark: isDark() } }));
-    });
+    function toggleTheme(ev) {
+      var n = isDark() ? "light" : "dark";
+      var applyTheme = function () {
+        store("theme", n);
+        setTheme(n);
+        document.dispatchEvent(new CustomEvent("tntt:theme", { detail: { dark: isDark() } }));
+      };
+      var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!reduce && document.startViewTransition && ev && ev.clientX) {
+        var x = ev.clientX, y = ev.clientY;
+        var endR = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+        var vt = document.startViewTransition(applyTheme);
+        vt.ready.then(function () {
+          document.documentElement.animate(
+            { clipPath: ["circle(0px at " + x + "px " + y + "px)", "circle(" + endR + "px at " + x + "px " + y + "px)"] },
+            { duration: 480, easing: "cubic-bezier(0.16, 1, 0.3, 1)", pseudoElement: "::view-transition-new(root)" }
+          );
+        }).catch(function () {});
+      } else {
+        applyTheme();
+      }
+    }
+    bt.addEventListener("click", toggleTheme);
 
-    var top = $("#to-top"), mast = $(".masthead");
+    var top = $("#to-top"), ring = $("#tt-ring"), mast = $(".masthead");
     function onScroll() {
-      top.classList.toggle("show", window.scrollY > 600);
+      var sy = window.scrollY;
+      top.classList.toggle("show", sy > 480);
       nav.classList.toggle("stuck", mast.getBoundingClientRect().bottom < 0);
+      if (ring) {
+        var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        var pct = Math.max(0, Math.min(1, sy / max));
+        ring.style.strokeDashoffset = (126 * (1 - pct)).toFixed(1);
+      }
     }
     window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
     top.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+    initSeasonCanvas(L.key);
+    initCmdK();
   }
 
-  function toast(m) { var t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove("show"); }, 2400); }
+  function toast(m) { var t = $("#toast"); t.innerHTML = '<span aria-hidden="true">✓</span> ' + esc(m); t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove("show"); }, 2600); }
 
   /* ---------------- khối lề phải ---------------- */
   function upcoming(max) {
@@ -398,15 +450,23 @@
   }
 
   /* ---------------- thành phần ---------------- */
+  function postBadge(p) {
+    if (p.video && p.video.url) return '<span class="photo-badge is-video">▶ Video</span>';
+    if (p.photos && p.photos.length > 1) return '<span class="photo-badge">📷 ' + p.photos.length + " ảnh</span>";
+    return "";
+  }
   function story(p) {
-    return '<article class="story reveal"><a href="' + url(p) + '" tabindex="-1" aria-hidden="true">' + media(p, "r-3x2") + "</a>" +
-      '<span class="kicker"><a href="chuyen-muc.html?c=' + p.category + '">' + esc(cat(p.category)) + "</a></span>" +
-      '<h3><a href="' + url(p) + '">' + esc(p.title) + "</a></h3><p>" + esc(clip(p.lead, 220)) + '</p><div class="byline"><span>' + dmy(p.date) + "</span><span>" + minutes(p.body) + " phút đọc</span></div></article>";
+    var kc = CAT_COLOR[p.category] || "var(--red)";
+    var m = media(p, "r-3x2").replace("</div>", postBadge(p) + "</div>");
+    return '<article class="story reveal"><a href="' + url(p) + '" tabindex="-1" aria-hidden="true">' + m + "</a>" +
+      '<span class="kicker"><i class="kicker-dot" style="--kc:' + kc + '"></i><a href="chuyen-muc.html?c=' + p.category + '">' + esc(cat(p.category)) + "</a></span>" +
+      '<h3><a href="' + url(p) + '">' + esc(p.title) + "</a></h3><p>" + esc(clip(p.lead, 200)) + '</p><div class="byline"><span>' + dmy(p.date) + "</span><span>" + minutes(p.body) + " phút đọc</span></div></article>";
   }
   function listItem(p, i, ago) {
     var extra = ago ? "<span>" + (new Date().getFullYear() - +yearOf(p)) + " năm trước</span>" : "";
-    return '<li class="reveal"><span class="num">' + pad(i + 1) + '</span><div><span class="kicker">' + esc(cat(p.category)) + '</span><h3><a href="' + url(p) + '">' + esc(p.title) +
-      '</a></h3><div class="byline"><span>' + dmy(p.date) + "</span>" + extra + '</div></div><a href="' + url(p) + '" tabindex="-1" aria-hidden="true">' + media(p, "r-4x3", false, "120px") + "</a></li>";
+    var hp = p.image ? ' data-preview="' + esc(photoSrc(p.image)) + '"' : "";
+    return '<li class="reveal"' + hp + '><span class="num">' + pad(i + 1) + '</span><div><span class="kicker">' + esc(cat(p.category)) + '</span><h3><a href="' + url(p) + '">' + esc(p.title) +
+      '</a></h3><div class="byline"><span>' + dmy(p.date) + "</span>" + extra + '</div></div><a href="' + url(p) + '" tabindex="-1" aria-hidden="true">' + media(p, "r-4x3", false, "160px") + "</a></li>";
   }
   function eventBox(p, compact) {
     var d = parse(p.event.date), n = daysUntil(p.event.date);
@@ -423,17 +483,23 @@
     return POSTS.filter(function (p) { return p.event && daysUntil(p.event.date) >= 0; }).sort(function (a, b) { return a.event.date < b.event.date ? -1 : 1; })[0];
   }
 
-  /* lightbox dùng chung */
+  /* lightbox chuẩn điện ảnh (Mục 55: kính mờ, dải phim, tải ảnh, sao chép link) */
   var LB = { list: [], i: 0, last: null };
   function lightbox() {
     if ($("#lightbox")) return;
     document.body.insertAdjacentHTML("beforeend", '<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Xem ảnh">' +
-      '<div class="stage"><img alt=""></div><div class="cap"></div>' +
+      '<div class="lb-bar"><a class="lb-act" id="lb-dl" download>↓ Tải ảnh</a><button class="lb-act" type="button" id="lb-link">Sao chép link</button></div>' +
+      '<div class="stage"><img alt=""></div><div class="cap"></div><div class="lb-strip" id="lb-strip"></div>' +
       '<button class="lb-close" type="button" aria-label="Đóng">×</button><button class="lb-prev" type="button" aria-label="Ảnh trước">‹</button><button class="lb-next" type="button" aria-label="Ảnh sau">›</button></div>');
     var lb = $("#lightbox");
     $(".lb-close", lb).addEventListener("click", closeLB);
     $(".lb-prev", lb).addEventListener("click", function () { showLB(LB.i - 1); });
     $(".lb-next", lb).addEventListener("click", function () { showLB(LB.i + 1); });
+    $("#lb-link", lb).addEventListener("click", function () {
+      var it = LB.list[LB.i], shareUrl = location.origin + location.pathname.replace(/[^/]*$/, "") + "thu-vien-anh.html?photo=" + encodeURIComponent(it.src);
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(shareUrl).then(function () { toast("Đã sao chép link ảnh"); });
+      else toast(shareUrl);
+    });
     lb.addEventListener("click", function (e) { if (e.target === lb || e.target.classList.contains("stage")) closeLB(); });
     document.addEventListener("keydown", function (e) {
       if (!lb.classList.contains("open")) return;
@@ -443,20 +509,53 @@
     lb.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
     lb.addEventListener("touchend", function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) showLB(LB.i + (dx < 0 ? 1 : -1)); x0 = null; });
   }
-  function openLB(list, i) { if (!list || !list.length) return; lightbox(); LB.list = list; LB.last = document.activeElement; $("#lightbox").classList.add("open"); document.body.style.overflow = "hidden"; showLB(i || 0); $(".lb-close").focus(); }
+  function openLB(list, i) {
+    if (!list || !list.length) return;
+    lightbox();
+    LB.list = list;
+    LB.last = document.activeElement;
+    var strip = $("#lb-strip");
+    if (strip) {
+      if (list.length > 1 && list.length <= 60) {
+        strip.hidden = false;
+        strip.innerHTML = list.map(function (it, idx) {
+          return '<button type="button" data-idx="' + idx + '" aria-label="Ảnh ' + (idx + 1) + '"><img src="' + esc(thumb(it.src)) + '" alt="" loading="lazy"></button>';
+        }).join("");
+        $$("button", strip).forEach(function (b) { b.addEventListener("click", function () { showLB(+b.getAttribute("data-idx")); }); });
+      } else {
+        strip.hidden = true;
+        strip.innerHTML = "";
+      }
+    }
+    $("#lightbox").classList.add("open");
+    document.body.style.overflow = "hidden";
+    showLB(i || 0);
+    $(".lb-close").focus();
+  }
   function showLB(i) {
     var n = LB.list.length; LB.i = (i + n) % n; var it = LB.list[LB.i], lb = $("#lightbox");
-    $(".stage img", lb).src = it.src; $(".stage img", lb).alt = it.caption || "";
-    $(".cap", lb).innerHTML = "<small>" + esc(it.album || "") + " · " + (LB.i + 1) + "/" + n + "</small>" + esc(it.caption || "") +
-      (it.post && byId(it.post) ? ' <a href="' + url(byId(it.post)) + '">Đọc bài</a>' : "");
+    $(".stage img", lb).src = fullFb(it.src); $(".stage img", lb).alt = it.caption || "";
+    var dl = $("#lb-dl", lb); if (dl) dl.href = fullFb(it.src);
+    $(".cap", lb).innerHTML = "<small>" + esc(it.album || "") + " · " + (LB.i + 1) + " / " + n + "</small>" + esc(it.caption || "") +
+      (it.post && byId(it.post) ? ' <a href="' + url(byId(it.post)) + '">Đọc bài gốc →</a>' : "");
+    var strip = $("#lb-strip", lb);
+    if (strip && !strip.hidden) {
+      $$("button", strip).forEach(function (b, idx) {
+        b.classList.toggle("on", idx === LB.i);
+        if (idx === LB.i && b.scrollIntoView) b.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      });
+    }
   }
   function closeLB() { $("#lightbox").classList.remove("open"); document.body.style.overflow = ""; if (LB.last) LB.last.focus(); }
 
-  /* hiệu ứng xuất hiện khi cuộn */
+  /* hiệu ứng xuất hiện đa tầng có nhịp điệu (Mục 38) */
   function reveal() {
+    $$(".cols-3, .pillars, .explore-grid, .album-grid").forEach(function (wrap) {
+      $$(".reveal", wrap).forEach(function (el, idx) { el.style.setProperty("--rv-d", Math.min(idx, 5) * 75 + "ms"); });
+    });
     var els = $$(".reveal:not(.in)");
     if (!("IntersectionObserver" in window)) { els.forEach(function (e) { e.classList.add("in"); }); return; }
-    var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }); }, { rootMargin: "0px 0px -40px 0px" });
+    var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }); }, { rootMargin: "0px 0px -36px 0px" });
     els.forEach(function (e) { io.observe(e); });
   }
 
@@ -520,7 +619,7 @@
     if (usedImgs) cards.forEach(function (c) { if (c.img) usedImgs[fullFb(c.img)] = 1; });
     return '<section class="section explore"><div class="sec-head"><h2><small>Khám phá</small>Đền Thánh Bác Trạch &amp; Xứ đoàn</h2></div><div class="explore-grid">' +
       cards.map(function (c) {
-        return '<a class="ex-card reveal ' + (c.cls || "") + '" href="' + c.href + '">' +
+        return '<a class="ex-card tilt-card reveal ' + (c.cls || "") + '" href="' + c.href + '">' +
           (c.img ? '<div class="photo">' + img(c.img, c.alt || c.t, { sizes: "(max-width: 860px) 84vw, 480px" }) + "</div>" : '<div class="ex-morse" aria-hidden="true">−&nbsp;&nbsp;−·&nbsp;&nbsp;−&nbsp;&nbsp;−<span>T N T T</span></div>') +
           '<div class="ex-text"><span class="kicker">' + esc(c.k) + "</span><h3>" + esc(c.t) + "</h3><p>" + esc(c.p) + "</p></div></a>";
       }).join("") + "</div></section>";
@@ -558,6 +657,7 @@
   function home(root) {
     var ev = upcomingEvent();
     var lead = POSTS.filter(function (p) { return p.featured; })[0] || POSTS[0];
+    var heroSlides = [lead].concat(POSTS.filter(function (p) { return p !== lead && p.image; })).slice(0, 4);
     var used = [lead, ev], usedImgs = {};
     if (lead && lead.image) usedImgs[fullFb(lead.image)] = 1;
     var three = POSTS.filter(function (p) {
@@ -567,19 +667,40 @@
     three.forEach(function (p) { usedImgs[fullFb(p.image)] = 1; });
     used = used.concat(three);
     var rest = POSTS.filter(function (p) { return used.indexOf(p) < 0; }).slice(0, 6);
-    var pillars = [["01", "Cầu nguyện", "Gặp gỡ Chúa mỗi ngày bằng lời kinh và sự thinh lặng.", "var(--n-la)"],
-      ["02", "Rước Lễ", "Kết hợp với Chúa Giêsu Thánh Thể, trung tâm đời sống đoàn sinh.", "var(--red)"],
-      ["03", "Hy sinh", "Tập từ bỏ mình vì yêu Chúa và yêu người.", "var(--n-duong)"],
-      ["04", "Làm việc tông đồ", "Mang Chúa đến cho bạn bè, gia đình và xóm làng.", "var(--n-nau)"]];
+    var pillars = [
+      ["I", "Cầu nguyện", "Gặp gỡ Chúa mỗi ngày bằng lời kinh và sự thinh lặng.", "var(--n-la)",
+        '<svg class="pl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v18M7 8h10"/><circle cx="12" cy="8" r="2"/></svg>',
+        "“Anh em hãy cầu nguyện không ngừng.” (1 Tx 5,17)"],
+      ["II", "Rước Lễ", "Kết hợp với Chúa Giêsu Thánh Thể, trung tâm đời sống đoàn sinh.", "var(--red)",
+        '<svg class="pl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 4h12v4a6 6 0 0 1-12 0V4zM12 14v6M8 20h8"/></svg>',
+        "“Tôi là bánh hằng sống từ trời xuống.” (Ga 6,51)"],
+      ["III", "Hy sinh", "Tập từ bỏ mình vì yêu Chúa và yêu người.", "var(--n-duong)",
+        '<svg class="pl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg>',
+        "“Ai muốn theo Thầy, phải từ bỏ chính mình.” (Mt 16,24)"],
+      ["IV", "Làm việc tông đồ", "Mang Chúa đến cho bạn bè, gia đình và xóm làng.", "var(--n-nau)",
+        '<svg class="pl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>',
+        "“Chính anh em là ánh sáng cho trần gian.” (Mt 5,14)"]
+    ];
+
+    function renderLeadInner(p) {
+      var m = media(p, "r-3x2", true, "(max-width: 860px) 100vw, 760px").replace("</div>", postBadge(p) + "</div>");
+      var kc = CAT_COLOR[p.category] || "var(--red)";
+      return '<figure><div class="lead-frame"><a href="' + url(p) + '" tabindex="-1" aria-hidden="true">' + m + "</a></div>" +
+        (p.caption ? "<figcaption>" + esc(p.caption) + "</figcaption>" : "") + "</figure>" +
+        '<div class="lead-text"><span class="kicker"><i class="kicker-dot" style="--kc:' + kc + '"></i>' + esc(cat(p.category)) + '</span><h2><a href="' + url(p) + '">' + esc(p.title) + "</a></h2>" +
+        "<p>" + esc(p.lead) + '</p><div class="byline" style="margin-bottom:18px"><span>' + dmy(p.date) + "</span><span>" + minutes(p.body) + ' phút đọc</span></div>' +
+        '<div class="lead-actions"><a class="btn" href="' + url(p) + '">Đọc bài viết</a>' +
+        (p.photos && p.photos.length > 1 ? '<button type="button" class="btn ghost" id="hero-quick-lb">Xem nhanh ' + p.photos.length + ' ảnh</button>' : "") + "</div></div>";
+    }
 
     var h = "";
     if (ev) h += eventBox(ev);
-    h += '<section class="lead reveal"><figure><a href="' + url(lead) + '" tabindex="-1" aria-hidden="true">' + media(lead, "r-3x2", true, "(max-width: 860px) 100vw, 760px") + "</a>" +
-      (lead.caption ? "<figcaption>" + esc(lead.caption) + "</figcaption>" : "") + "</figure>" +
-      '<div class="lead-text"><span class="kicker">' + esc(cat(lead.category)) + '</span><h2><a href="' + url(lead) + '">' + esc(lead.title) + "</a></h2>" +
-      "<p>" + esc(lead.lead) + '</p><div class="byline" style="margin-bottom:18px"><span>' + dmy(lead.date) + "</span><span>" + esc(lead.author || "") + '</span></div>' +
-      '<div class="lead-actions"><a class="btn" href="' + url(lead) + '">Đọc bài viết</a>' +
-      (lead.photos && lead.photos.length > 1 ? '<a class="btn ghost" href="thu-vien-anh.html">Xem thư viện ảnh</a>' : "") + "</div></div></section>";
+    h += '<section class="lead-wrap reveal" aria-label="Tin tiêu điểm"><div class="lead" id="hero-stage">' + renderLeadInner(lead) + "</div>" +
+      (heroSlides.length > 1 ? '<div class="hero-switcher" role="tablist" aria-label="Chuyển tin tiêu điểm">' +
+        heroSlides.map(function (sp, idx) {
+          return '<button type="button" class="hs-tab" role="tab" data-hi="' + idx + '" aria-selected="' + (idx === 0 ? "true" : "false") + '">' +
+            "<small>" + dmy(sp.date) + " · " + esc(cat(sp.category)) + "</small><b>" + esc(sp.title) + '</b><span class="hs-bar" aria-hidden="true"></span></button>';
+        }).join("") + "</div>" : "") + "</section>";
     h += '<section class="cols-3" style="margin-top:32px">' + three.map(story).join("") + "</section>";
     h += todayBand();
 
@@ -594,7 +715,7 @@
             if (!keySrc || seenM[keySrc] || (skipHero && usedImgs[keySrc])) continue;
             seenM[keySrc] = 1;
             usedImgs[keySrc] = 1;
-            picks.push({ src: it.src, caption: it.caption || a.name, album: a.name, slug: a.slug });
+            picks.push({ src: it.src, caption: it.caption || a.name, album: a.name, slug: a.slug, count: a.items.length });
             taken++;
           }
         });
@@ -605,24 +726,68 @@
     }
     var mos = recentMosaic(6);
     if (mos.length) {
-      h += '<section class="section"><div class="sec-head"><h2><small>Khoảnh khắc</small>Ảnh sinh hoạt gần đây</h2><a class="link-arrow" href="thu-vien-anh.html">Xem thư viện</a></div><div class="mosaic">' +
+      h += SACRED_DIV + '<section class="section" style="margin-top:16px"><div class="sec-head"><h2><small>Khoảnh khắc</small>Ảnh sinh hoạt gần đây</h2><a class="link-arrow" href="thu-vien-anh.html">Xem thư viện</a></div><div class="mosaic">' +
         mos.map(function (g) {
           return '<a href="thu-vien-anh.html#album=' + esc(g.slug) + '">' + img(g.src, g.caption, { sizes: "(max-width: 860px) 84vw, 520px" }) + "<span>" + esc(g.caption) + "</span></a>";
         }).join("") + "</div></section>";
     }
     h += exploreBand(usedImgs);
 
-    h += '<div class="split section"><div><div class="sec-head"><h2><small>Đọc thêm</small>Bài viết khác</h2><a class="link-arrow" href="chuyen-muc.html">Tất cả bài</a></div>' +
+    h += SACRED_DIV + '<div class="split section" style="margin-top:16px"><div><div class="sec-head"><h2><small>Đọc thêm</small>Bài viết khác</h2><a class="link-arrow" href="chuyen-muc.html">Tất cả bài</a></div>' +
       '<ol class="list-stories home-rest" id="home-rest">' + rest.map(function (p, i) { return listItem(p, i); }).join("") + "</ol>" +
       (rest.length > 4 ? '<div class="rest-more-wrap"><button type="button" class="btn ghost" id="rest-more">Xem thêm bài viết</button></div>' : "") +
       onThisDay(used.concat(rest)) +
       "</div></div>";
 
-    h += '<section class="section pillars-band"><div class="sec-head"><h2><small>Tinh thần Thiếu Nhi Thánh Thể</small>Bốn khẩu hiệu</h2></div><div class="pillars">' +
-      pillars.map(function (x) { return '<div class="pillar reveal" style="--pc:' + x[3] + '"><b>' + x[0] + "</b><h3>" + x[1] + "</h3><p>" + x[2] + "</p></div>"; }).join("") +
+    h += SACRED_DIV + '<section class="section pillars-band" style="margin-top:16px"><div class="sec-head"><h2><small>Tinh thần Thiếu Nhi Thánh Thể</small>Bốn khẩu hiệu</h2></div><div class="pillars">' +
+      pillars.map(function (x) {
+        return '<div class="pillar tilt-card reveal" tabindex="0" style="--pc:' + x[3] + '"><div class="pl-top"><span class="pl-roman">' + x[0] + "</span>" + x[4] + "</div><h3>" + x[1] + "</h3><p>" + x[2] + '</p><p class="pl-verse">' + x[5] + "</p></div>";
+      }).join("") +
       "</div></section>";
 
     root.innerHTML = h;
+
+    /* Interactive Hero Switcher & Quick Lightbox */
+    var curHero = 0, heroTimer = null, stage = $("#hero-stage", root), hTabs = $$(".hs-tab", root);
+    function bindQuickLB(p) {
+      var btn = $("#hero-quick-lb", stage);
+      if (!btn || !p.photos) return;
+      btn.addEventListener("click", function () {
+        var list = p.photos.map(function (f) { return { src: photoSrc(f), caption: p.caption || p.title, album: p.title, post: p.id }; });
+        openLB(list, 0);
+      });
+    }
+    function setHero(idx) {
+      curHero = (idx + heroSlides.length) % heroSlides.length;
+      stage.innerHTML = renderLeadInner(heroSlides[curHero]);
+      bindQuickLB(heroSlides[curHero]);
+      hTabs.forEach(function (t, i) { t.setAttribute("aria-selected", i === curHero ? "true" : "false"); });
+    }
+    bindQuickLB(heroSlides[0]);
+    hTabs.forEach(function (t) {
+      t.addEventListener("click", function () {
+        clearInterval(heroTimer);
+        setHero(+t.getAttribute("data-hi"));
+        startHeroTimer();
+      });
+    });
+    var reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function startHeroTimer() {
+      if (reduceMotion || heroSlides.length < 2) return;
+      clearInterval(heroTimer);
+      heroTimer = setInterval(function () { setHero(curHero + 1); }, 7500);
+    }
+    startHeroTimer();
+    var lw = $(".lead-wrap", root);
+    if (lw) {
+      lw.addEventListener("mouseenter", function () { clearInterval(heroTimer); });
+      lw.addEventListener("mouseleave", startHeroTimer);
+    }
+
+    $$(".pillar", root).forEach(function (pl) {
+      pl.addEventListener("click", function () { pl.classList.toggle("is-open"); });
+    });
+
     var rm = $("#rest-more", root);
     if (rm) rm.addEventListener("click", function () { $("#home-rest", root).classList.add("expanded"); rm.parentNode.remove(); });
     mountAside($(".split", root));
@@ -630,7 +795,7 @@
   }
 
   function quoteBlock() {
-    return '<section class="bigquote"><div class="wrap"><img src="' + esc(SITE.logoLarge) + '" alt="Biểu trưng Xứ đoàn với hình Cha thánh Giuse Đặng Đình Viên" loading="lazy">' +
+    return '<section class="bigquote"><div class="wrap"><img src="' + esc(SITE.logoLarge) + '" alt="Biểu trưng Xứ đoàn với hình Cha thánh Giuse Đặng Đình Viên" width="170" height="170" decoding="async">' +
       "<div><blockquote>“Chết thì chết, tôi không khóa quá. Tôi là đạo trưởng mà khóa quá thì còn ai theo đạo nữa.”</blockquote>" +
       '<cite>Thánh Giuse Đặng Đình Viên · Bổn mạng Xứ đoàn</cite><p style="margin:16px 0 0"><a class="link-arrow" href="bai-viet.html?id=cha-thanh-giuse-dang-dinh-vien">Câu chuyện của Cha thánh</a></p></div></div></section>';
   }
@@ -943,6 +1108,206 @@
     media: media, story: story, listItem: listItem, liturgy: liturgy, lichInfo: lichInfo, easter: easter, advent1: advent1,
     mountAside: mountAside, openLB: openLB, reveal: reveal, toast: toast, quoteBlock: quoteBlock, albums: albumsAll
   };
+  /* ---------------- các bộ tăng cường tương tác Đợt 2 ---------------- */
+  /* Mục 42: 3D Tilt + Glare trên desktop */
+  function initTilt() {
+    if (window.matchMedia && (matchMedia("(prefers-reduced-motion: reduce)").matches || matchMedia("(pointer: coarse)").matches)) return;
+    $$(".tilt-card").forEach(function (card) {
+      card.addEventListener("mousemove", function (e) {
+        var r = card.getBoundingClientRect();
+        var px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+        card.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
+        card.style.setProperty("--my", (py * 100).toFixed(1) + "%");
+        card.style.transform = "perspective(800px) rotateX(" + ((0.5 - py) * 5).toFixed(2) + "deg) rotateY(" + ((px - 0.5) * 5).toFixed(2) + "deg) translateY(-2px)";
+      });
+      card.addEventListener("mouseleave", function () { card.style.transform = ""; });
+    });
+  }
+
+  /* Mục 44: Animated Number Counters */
+  function initCounters() {
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var els = $$(".facts b, .dt-facts b");
+    if (!els.length || !("IntersectionObserver" in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        io.unobserve(en.target);
+        var el = en.target, txt = el.textContent.trim();
+        var m = /^([\d.,]+)(.*)$/.exec(txt);
+        if (!m) return;
+        var hasDot = m[1].indexOf(".") >= 0, target = parseInt(m[1].replace(/[.,]/g, ""), 10), suffix = m[2] || "";
+        if (!target || target < 3) return;
+        var start = performance.now(), dur = 900;
+        function tick(now) {
+          var p = Math.min(1, (now - start) / dur), ease = 1 - Math.pow(1 - p, 3);
+          var val = Math.round(target * ease);
+          el.textContent = (hasDot ? val.toLocaleString("vi-VN") : String(val)) + suffix;
+          if (p < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      });
+    }, { threshold: 0.3 });
+    els.forEach(function (el) { io.observe(el); });
+  }
+
+  /* Mục 49: Floating Hover Thumbnail trên desktop */
+  function initHoverPreview() {
+    if (window.matchMedia && (matchMedia("(pointer: coarse)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    var items = $$("[data-preview]");
+    if (!items.length) return;
+    var box = document.createElement("div");
+    box.className = "hover-preview";
+    box.innerHTML = '<img alt="">';
+    document.body.appendChild(box);
+    var im = $("img", box);
+    items.forEach(function (li) {
+      var src = li.getAttribute("data-preview");
+      li.addEventListener("mouseenter", function () { im.src = thumb(src); box.classList.add("show"); });
+      li.addEventListener("mousemove", function (e) {
+        var x = Math.min(window.innerWidth - 230, e.clientX + 20);
+        var y = Math.max(16, Math.min(window.innerHeight - 175, e.clientY - 70));
+        box.style.transform = "translate3d(" + x + "px," + y + "px,0) rotate(-1.5deg)";
+      });
+      li.addEventListener("mouseleave", function () { box.classList.remove("show"); });
+    });
+  }
+
+  /* Mục 45: Seasonal Atmospheric Canvas (có công tắc tắt/bật) */
+  function initSeasonCanvas(season) {
+    var btn = $("#btn-fx");
+    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var enabled = !reduce && store("fx") !== "off";
+    function updateBtn() {
+      if (!btn) return;
+      btn.classList.toggle("off", !enabled);
+      btn.setAttribute("aria-pressed", enabled ? "true" : "false");
+    }
+    updateBtn();
+    var raf = null, cv = null;
+    function stop() { if (raf) cancelAnimationFrame(raf); raf = null; if (cv) { cv.remove(); cv = null; } }
+    function start() {
+      stop();
+      if (!enabled || reduce) return;
+      var mo = new Date().getMonth() + 1;
+      var mode = season === "christmas" ? "snow" : (mo === 1 || mo === 2) ? "tet" : season === "easter" ? "rise" : "mote";
+      cv = document.createElement("canvas");
+      cv.id = "season-canvas";
+      cv.setAttribute("aria-hidden", "true");
+      document.body.appendChild(cv);
+      var ctx = cv.getContext("2d"), W, H;
+      function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
+      resize();
+      window.addEventListener("resize", resize, { passive: true });
+      var N = mode === "snow" ? 24 : mode === "tet" ? 16 : 14;
+      var pts = [];
+      for (var i = 0; i < N; i++) {
+        pts.push({
+          x: Math.random() * W, y: Math.random() * H,
+          r: 1.5 + Math.random() * 2.4,
+          vy: (mode === "rise" ? -1 : 1) * (0.25 + Math.random() * 0.55),
+          vx: (Math.random() - 0.5) * 0.35,
+          a: 0.25 + Math.random() * 0.45,
+          gold: Math.random() < 0.45
+        });
+      }
+      function frame() {
+        if (document.hidden) { raf = requestAnimationFrame(frame); return; }
+        ctx.clearRect(0, 0, W, H);
+        for (var i = 0; i < pts.length; i++) {
+          var p = pts[i];
+          p.x += p.vx + Math.sin(p.y * 0.015) * 0.22;
+          p.y += p.vy;
+          if (p.y > H + 8) { p.y = -8; p.x = Math.random() * W; }
+          if (p.y < -8) { p.y = H + 8; p.x = Math.random() * W; }
+          if (p.x > W + 8) p.x = -8;
+          if (p.x < -8) p.x = W + 8;
+          ctx.beginPath();
+          if (mode === "tet") {
+            ctx.fillStyle = p.gold ? "rgba(235,188,42," + p.a + ")" : "rgba(241,155,178," + p.a + ")";
+            ctx.ellipse(p.x, p.y, p.r * 1.3, p.r * 0.7, p.y * 0.03, 0, Math.PI * 2);
+          } else {
+            ctx.fillStyle = p.gold ? "rgba(227,184,87," + p.a + ")" : "rgba(255,250,240," + (p.a * 0.8) + ")";
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          }
+          ctx.fill();
+        }
+        raf = requestAnimationFrame(frame);
+      }
+      raf = requestAnimationFrame(frame);
+    }
+    if (btn) {
+      btn.addEventListener("click", function () {
+        enabled = !enabled;
+        store("fx", enabled ? "on" : "off");
+        updateBtn();
+        if (enabled) { start(); toast("Đã bật hiệu ứng mùa lễ"); } else { stop(); toast("Đã tắt hiệu ứng mùa lễ"); }
+      });
+    }
+    if (enabled) start();
+  }
+
+  /* Mục 50 & 111: Command Palette Tìm kiếm toàn trang (Ctrl+K / ⌘K / phím '/') */
+  function initCmdK() {
+    if ($("#cmdk")) return;
+    document.body.insertAdjacentHTML("beforeend",
+      '<div class="cmdk-backdrop" id="cmdk" role="dialog" aria-modal="true" aria-label="Tìm kiếm nhanh">' +
+      '<div class="cmdk-box"><div class="cmdk-head"><span aria-hidden="true">⌕</span>' +
+      '<input id="cmdk-in" type="search" autocomplete="off" placeholder="Tìm bài viết, album ảnh, kỹ năng, trang… (không cần dấu)">' +
+      '<kbd>ESC</kbd></div><ul class="cmdk-list" id="cmdk-list"></ul>' +
+      '<div class="cmdk-foot"><span>↑↓ di chuyển · Enter mở · Esc đóng</span><span>Ctrl+K</span></div></div></div>');
+    var wrap = $("#cmdk"), inp = $("#cmdk-in"), ul = $("#cmdk-list"), sel = 0, curItems = [];
+    var quickPages = [
+      { k: "Trang", t: "Lịch Công giáo hằng ngày", h: "lich-cong-giao.html" },
+      { k: "Trang", t: "Tham quan Đền Thánh Bác Trạch 3D", h: "den-thanh-3d.html" },
+      { k: "Trò chơi", t: "Chủ Nhật ở Bác Trạch (Game 3D)", h: "tro-choi.html" },
+      { k: "Kỹ năng", t: "Morse, Semaphore, Mật thư, Nút dây, Dấu đi đường", h: "ky-nang.html" },
+      { k: "Thư viện", t: "Thư viện ảnh Xứ đoàn (2019–2026)", h: "thu-vien-anh.html" },
+      { k: "Biên niên", t: "Biên niên hành trình Xứ đoàn", h: "bien-nien.html" },
+      { k: "Lịch sử", t: "Lịch sử & Kiến trúc Đền Thánh Bác Trạch", h: "den-thanh.html" }
+    ];
+    function render(q) {
+      var f = fold(q.trim());
+      curItems = [];
+      if (!f) {
+        curItems = quickPages.slice(0, 5).concat(POSTS.slice(0, 4).map(function (p) { return { k: cat(p.category) + " · " + dmy(p.date), t: p.title, h: url(p) }; }));
+      } else {
+        quickPages.forEach(function (pg) { if (fold(pg.t + " " + pg.k).indexOf(f) >= 0) curItems.push(pg); });
+        POSTS.forEach(function (p) {
+          if (curItems.length >= 10) return;
+          if (fold(p.title + " " + p.lead + " " + (p.tags || []).join(" ")).indexOf(f) >= 0) {
+            curItems.push({ k: cat(p.category) + " · " + dmy(p.date), t: p.title, h: url(p) });
+          }
+        });
+      }
+      sel = 0;
+      if (!curItems.length) {
+        ul.innerHTML = '<li style="padding:16px;color:var(--ink-2);text-align:center">Không tìm thấy kết quả cho “' + esc(q) + '”.</li>';
+        return;
+      }
+      ul.innerHTML = curItems.map(function (it, idx) {
+        return '<li class="' + (idx === 0 ? "is-sel" : "") + '"><a href="' + it.h + '"><div><span class="ck-meta">' + esc(it.k) + '</span><span class="ck-title">' + esc(it.t) + '</span></div><span aria-hidden="true">→</span></a></li>';
+      }).join("");
+    }
+    function openCmdK() { wrap.classList.add("open"); inp.value = ""; render(""); setTimeout(function () { inp.focus(); }, 20); }
+    function closeCmdK() { wrap.classList.remove("open"); }
+    inp.addEventListener("input", function () { render(inp.value); });
+    wrap.addEventListener("click", function (e) { if (e.target === wrap) closeCmdK(); });
+    document.addEventListener("keydown", function (e) {
+      var tag = (e.target && e.target.tagName) || "";
+      var typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable);
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); wrap.classList.contains("open") ? closeCmdK() : openCmdK(); return; }
+      if (!typing && e.key === "/" && !wrap.classList.contains("open")) { e.preventDefault(); openCmdK(); return; }
+      if (!typing && e.key.toLowerCase() === "d" && !e.ctrlKey && !e.metaKey && !e.altKey) { var bt = $("#btn-theme"); if (bt) bt.click(); return; }
+      if (!wrap.classList.contains("open")) return;
+      if (e.key === "Escape") { closeCmdK(); return; }
+      var lis = $$("li", ul);
+      if (e.key === "ArrowDown" && lis.length) { e.preventDefault(); sel = (sel + 1) % lis.length; lis.forEach(function (l, i) { l.classList.toggle("is-sel", i === sel); }); }
+      else if (e.key === "ArrowUp" && lis.length) { e.preventDefault(); sel = (sel - 1 + lis.length) % lis.length; lis.forEach(function (l, i) { l.classList.toggle("is-sel", i === sel); }); }
+      else if (e.key === "Enter" && curItems[sel]) { e.preventDefault(); location.href = curItems[sel].h; }
+    });
+  }
+
   function boot() {
     try {
       shell();
@@ -952,6 +1317,9 @@
       if (fn) fn(root, API);
       else if (!hasStatic(root)) notFound(root);
       reveal();
+      initTilt();
+      initCounters();
+      initHoverPreview();
       document.dispatchEvent(new CustomEvent("tntt:ready", { detail: API }));
     } catch (err) {
       var r = $("#noi-dung"); if (r) r.innerHTML = '<div class="empty"><p>Có lỗi khi hiển thị trang. Vui lòng tải lại.</p></div>';
