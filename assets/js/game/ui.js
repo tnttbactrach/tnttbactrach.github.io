@@ -856,14 +856,16 @@ export class GiaoDien {
   manBatDau(TEN_THANH, GIOI_THIEU, coBanLuu) {
     const nganhChon = Object.keys(NGANH).filter((k) => NGANH[k].choi_duoc);
     const bd = $('g-batdau');
+    const quickSaints = TEN_THANH.slice(0, 5);
     bd.innerHTML =
       '<div class="g-bd-in">'
-      + '<p class="g-bd-kicker">Xứ đoàn Thiếu Nhi Thánh Thể · Đền Thánh Bác Trạch</p>'
-      + '<h1>Chủ Nhật ở Bác Trạch</h1>'
-      + '<p class="g-bd-gt">' + GIOI_THIEU + '</p>'
+      + '<p class="g-bd-kicker">Khởi hành sáng Chủ Nhật · Đền Thánh Bác Trạch</p>'
+      + '<h2>Tạo nhân vật đoàn sinh</h2>'
+      + '<p class="g-bd-gt">Nghịch thì nghịch, nhưng xứ đoàn cần là có mặt!</p>'
       + '<div class="g-bd-form">'
-      + '<label>Tên của bạn<input type="text" id="g-bd-ten" maxlength="18" placeholder="Ví dụ: Tèo" autocomplete="off"></label>'
-      + '<label>Tên thánh<select id="g-bd-tt">' + TEN_THANH.map((t) => '<option>' + t + '</option>').join('') + '</select></label>'
+      + '<label>Tên của bạn<input type="text" id="g-bd-ten" maxlength="18" placeholder="Nhập tên gọi (vd: Tèo, Bông, Minh…)" autocomplete="off"></label>'
+      + '<label>Tên thánh<select id="g-bd-tt">' + TEN_THANH.map((t) => '<option>' + t + '</option>').join('') + '</select>'
+      + '<span class="g-bd-chips">' + quickSaints.map((t) => '<button type="button" class="g-chip" data-tt="' + t + '">' + t + '</button>').join('') + '</span></label>'
       + '<fieldset><legend>Chọn ngành</legend><div class="g-bd-nganh">'
       + nganhChon.map((k, i) => {
         const n = NGANH[k];
@@ -882,6 +884,14 @@ export class GiaoDien {
       + '</div>';
     bd.hidden = false;
 
+    bd.querySelectorAll('.g-chip').forEach((ch) => {
+      ch.addEventListener('click', () => {
+        const sel = $('g-bd-tt');
+        if (sel) sel.value = ch.dataset.tt;
+        bd.querySelectorAll('.g-chip').forEach((x) => x.classList.toggle('on', x === ch));
+      });
+    });
+
     return new Promise((xong) => {
       const ok = $('g-bd-ok');
       ok.addEventListener('click', () => {
@@ -899,7 +909,7 @@ export class GiaoDien {
         xong({ moi: false });
       });
       const inp = $('g-bd-ten');
-      if (inp) { inp.focus(); inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') ok.click(); }); }
+      if (inp) { inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') ok.click(); }); }
     });
   }
 
