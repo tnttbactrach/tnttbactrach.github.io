@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /_test/
 
-Sitemap: https://xudoantnttdenthanhbactrach.netlify.app/sitemap.xml
+Sitemap: https://tnttbactrach.github.io/sitemap.xml

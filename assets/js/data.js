@@ -23,7 +23,7 @@ window.SITE = {
   email: "tntndenthanhbactrach@gmail.com",
   facebook: "https://www.facebook.com/tnttbactrach",
   youtube: "https://www.youtube.com/user/donghuongbactrach",
-  website: "https://xudoantnttdenthanhbactrach.netlify.app",
+  website: "https://tnttbactrach.github.io",
   logo: "assets/img/logo-256.png",
   logoLarge: "assets/img/logo-xu-doan.jpg",
   /* Ban Điều hành điền giờ thực tế vào "time" */

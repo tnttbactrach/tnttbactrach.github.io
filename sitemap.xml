@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://xudoantnttdenthanhbactrach.netlify.app/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://xudoantnttdenthanhbactrach.netlify.app/gioi-thieu.html</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://xudoantnttdenthanhbactrach.netlify.app/chuyen-muc.html</loc><changefreq>weekly</changefreq></url>
-  <url><loc>https://xudoantnttdenthanhbactrach.netlify.app/bien-nien.html</loc><changefreq>weekly</changefreq></url>
-  <url><loc>https://xudoantnttdenthanhbactrach.netlify.app/lich-cong-giao.html</loc><changefreq>daily</changefreq></url>
-  <url><loc>https://xudoantnttdenthanhbactrach.netlify.app/den-thanh.html</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://xudoantnttdenthanhbactrach.netlify.app/den-thanh-3d.html</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://xudoantnttdenthanhbactrach.netlify.app/tro-choi.html</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://xudoantnttdenthanhbactrach.netlify.app/ky-nang.html</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://xudoantnttdenthanhbactrach.netlify.app/thu-vien-anh.html</loc><changefreq>weekly</changefreq></url>
-  <url><loc>https://xudoantnttdenthanhbactrach.netlify.app/lien-he.html</loc><changefreq>yearly</changefreq></url>
+  <url><loc>https://tnttbactrach.github.io/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://tnttbactrach.github.io/gioi-thieu.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://tnttbactrach.github.io/chuyen-muc.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://tnttbactrach.github.io/bien-nien.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://tnttbactrach.github.io/lich-cong-giao.html</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://tnttbactrach.github.io/den-thanh.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://tnttbactrach.github.io/den-thanh-3d.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://tnttbactrach.github.io/tro-choi.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://tnttbactrach.github.io/ky-nang.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://tnttbactrach.github.io/thu-vien-anh.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://tnttbactrach.github.io/lien-he.html</loc><changefreq>yearly</changefreq></url>
 </urlset>
