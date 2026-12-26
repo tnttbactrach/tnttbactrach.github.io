@@ -173,7 +173,7 @@
   var EXPLORE = [
     ["bien-nien.html", "Biên niên Xứ đoàn"], ["lich-cong-giao.html", "Lịch Công giáo"], ["den-thanh.html", "Lịch sử Đền Thánh"],
     ["den-thanh-3d.html", "Tham quan Đền Thánh 3D"], ["tro-choi.html", "Trò chơi: Chủ Nhật ở Bác Trạch"],
-    ["ky-nang.html", "Kỹ năng TNTT"]
+    ["ky-nang.html", "Kỹ năng TNTT"], ["feed.xml", "Bản tin RSS"]
   ];
   function navKey() {
     if (PAGE === "category" || PAGE === "article") return "posts";
@@ -225,6 +225,7 @@
           '<span class="hide-sm">&nbsp;·&nbsp;' + esc(L.name) + "</span></a>" +
         '<nav aria-label="Tiện ích">' +
           '<button type="button" id="btn-fx" class="btn-fx hide-sm" title="Bật/tắt hiệu ứng không khí mùa lễ">✦ Mùa lễ</button>' +
+          '<button type="button" id="btn-bm" title="Bài viết đã lưu đọc sau">★ Đã lưu <span class="bm-cnt" id="bm-cnt" hidden>0</span></button>' +
           '<button type="button" id="btn-search" aria-expanded="false" aria-controls="searchbar" title="Tìm kiếm nhanh (Ctrl+K)">Tìm kiếm</button>' +
           '<button type="button" id="btn-theme" title="Chuyển nền sáng/tối (D)">Nền tối</button>' +
           '<a class="hide-sm" href="' + esc(SITE.facebook) + '" target="_blank" rel="noopener">Fanpage</a>' +
@@ -407,8 +408,17 @@
     }).join("") + "</ul>";
     return h + "</section>";
   }
+  function countdownBox() {
+    var next = upcoming(1)[0];
+    if (!next) return "";
+    var n = daysUntil(next.date), d = parse(next.date);
+    return '<section class="box cd-box" aria-label="Đếm ngược ngày lễ sắp tới"><h3>Đếm ngược sắp tới</h3>' +
+      '<div class="cd-card"><div class="cd-num"><b>' + (n <= 0 ? "0" : n) + '</b><span>ngày nữa</span></div>' +
+      '<div><a class="cd-title" href="lich-cong-giao.html?d=' + next.date + '">' + esc(next.name) + "</a>" +
+      '<small class="cd-date">' + WD[d.getDay()] + ", " + dmy(next.date) + "</small></div></div></section>";
+  }
   function aside() {
-    var h = '<aside class="aside" aria-label="Lịch và thông tin">' + litBox();
+    var h = '<aside class="aside" aria-label="Lịch và thông tin">' + countdownBox() + litBox();
     h += '<section class="box"><h3>Lịch tháng</h3><div id="month"></div></section>';
     h += '<section class="box"><h3>Sinh hoạt thường kỳ</h3><ul class="sched">' + (SITE.schedule || []).map(function (s) {
       return "<li><b>" + esc(s.day) + (s.time ? " · " + esc(s.time) : "") + "</b>" + esc(s.text) + "</li>";
@@ -1525,6 +1535,109 @@
     });
   }
 
+  /* Mục 96, 97, 106, 111: Bookmark Drawer, JSON-LD, Shortcuts Help & PWA SW */
+  function initBookmarkDrawer() {
+    if ($("#bm-drawer")) return;
+    document.body.insertAdjacentHTML("beforeend",
+      '<div class="bm-backdrop" id="bm-drawer" role="dialog" aria-modal="true" aria-label="Bài viết đã lưu" hidden>' +
+      '<div class="bm-panel"><div class="bm-head"><h3>★ Bài viết đã lưu đọc sau</h3><button type="button" id="bm-close" aria-label="Đóng">×</button></div>' +
+      '<div class="bm-body" id="bm-body"></div></div></div>');
+    var wrap = $("#bm-drawer"), body = $("#bm-body"), btn = $("#btn-bm"), cnt = $("#bm-cnt");
+    function getList() { try { return JSON.parse(store("bookmarks") || "[]"); } catch (e) { return []; } }
+    function sync() {
+      var ids = getList().filter(function (id) { return !!byId(id); });
+      if (cnt) { cnt.textContent = ids.length; cnt.hidden = ids.length === 0; }
+      if (!ids.length) {
+        body.innerHTML = '<p class="bm-empty">Chưa có bài nào được lưu. Khi đọc bài viết, bấm <strong>☆ Lưu đọc sau</strong> để lưu tại đây.</p>';
+        return;
+      }
+      body.innerHTML = '<ul class="bm-list">' + ids.map(function (id) {
+        var p = byId(id);
+        return '<li><a href="' + url(p) + '"><small>' + esc(cat(p.category)) + " · " + dmy(p.date) + "</small><b>" + esc(p.title) + '</b></a>' +
+          '<button type="button" class="bm-del" data-id="' + esc(id) + '" aria-label="Bỏ lưu">×</button></li>';
+      }).join("") + "</ul>";
+      $$(".bm-del", body).forEach(function (d) {
+        d.addEventListener("click", function () {
+          var arr = getList().filter(function (x) { return x !== d.getAttribute("data-id"); });
+          store("bookmarks", JSON.stringify(arr));
+          sync();
+        });
+      });
+    }
+    sync();
+    document.addEventListener("tntt:bookmarks", sync);
+    if (btn) btn.addEventListener("click", function () { sync(); wrap.hidden = false; });
+    $("#bm-close").addEventListener("click", function () { wrap.hidden = true; });
+    wrap.addEventListener("click", function (e) { if (e.target === wrap) wrap.hidden = true; });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !wrap.hidden) wrap.hidden = true; });
+  }
+
+  function initShortcutsHelp() {
+    if ($("#sc-modal")) return;
+    document.body.insertAdjacentHTML("beforeend",
+      '<div class="cmdk-backdrop" id="sc-modal" role="dialog" aria-modal="true" aria-label="Phím tắt bàn phím">' +
+      '<div class="cmdk-box" style="max-width:460px"><div class="cmdk-head"><b style="font:700 18px/1 var(--serif)">Phím tắt tiện ích</b><kbd>ESC</kbd></div>' +
+      '<ul class="sc-list">' +
+        '<li><span>Mở hộp tìm kiếm toàn trang</span><kbd>Ctrl+K</kbd> hoặc <kbd>/</kbd></li>' +
+        '<li><span>Đổi Chế độ Sáng / Đêm ánh nến</span><kbd>D</kbd></li>' +
+        '<li><span>Chuyển ảnh trong Lightbox</span><kbd>←</kbd> <kbd>→</kbd></li>' +
+        '<li><span>Đóng hộp thoại / Menu</span><kbd>Esc</kbd></li>' +
+        '<li><span>Hiện bảng phím tắt này</span><kbd>?</kbd></li>' +
+      '</ul></div></div>');
+    var m = $("#sc-modal");
+    m.addEventListener("click", function (e) { if (e.target === m) m.classList.remove("open"); });
+    document.addEventListener("keydown", function (e) {
+      var tag = (e.target && e.target.tagName) || "";
+      var typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable);
+      if (e.key === "Escape" && m.classList.contains("open")) { m.classList.remove("open"); return; }
+      if (!typing && e.key === "?" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); m.classList.toggle("open"); }
+    });
+  }
+
+  function injectSchema() {
+    var base = SITE.website || "https://tnttbactrach.github.io";
+    var graph = [{
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": SITE.fullName,
+      "url": base + "/",
+      "logo": base + "/" + SITE.logo,
+      "sameAs": [SITE.facebook, SITE.youtube].filter(Boolean)
+    }];
+    if (PAGE === "article") {
+      var p = byId(Q.get("id"));
+      if (p) {
+        graph.push({
+          "@context": "https://schema.org",
+          "@type": "Article",
+          "headline": p.title,
+          "description": p.lead,
+          "datePublished": p.date,
+          "author": { "@type": "Organization", "name": p.author || SITE.fullName },
+          "image": p.image ? base + "/" + fullFb(p.image) : base + "/" + SITE.logo
+        });
+      }
+    } else if (PAGE === "history") {
+      graph.push({
+        "@context": "https://schema.org",
+        "@type": "PlaceOfWorship",
+        "name": SITE.shrine,
+        "address": SITE.address,
+        "geo": { "@type": "GeoCoordinates", "latitude": 20.4646, "longitude": 106.5697 }
+      });
+    }
+    var s = document.createElement("script");
+    s.type = "application/ld+json";
+    s.textContent = JSON.stringify(graph.length === 1 ? graph[0] : graph);
+    document.head.appendChild(s);
+  }
+
+  function registerPWA() {
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "127.0.0.1" || location.hostname === "localhost")) {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    }
+  }
+
   function boot() {
     try {
       shell();
@@ -1537,6 +1650,10 @@
       initTilt();
       initCounters();
       initHoverPreview();
+      initBookmarkDrawer();
+      initShortcutsHelp();
+      injectSchema();
+      registerPWA();
       document.dispatchEvent(new CustomEvent("tntt:ready", { detail: API }));
     } catch (err) {
       var r = $("#noi-dung"); if (r) r.innerHTML = '<div class="empty"><p>Có lỗi khi hiển thị trang. Vui lòng tải lại.</p></div>';

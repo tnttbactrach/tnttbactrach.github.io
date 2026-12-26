@@ -1,0 +1,25 @@
+{
+  "name": "Xứ Đoàn TNTT Giuse Đặng Đình Viên – Đền Thánh Bác Trạch",
+  "short_name": "TNTT Bác Trạch",
+  "description": "Trang tin, Lịch Công giáo, Biên niên, Đền Thánh 3D, Trò chơi và Kỹ năng Thiếu Nhi Thánh Thể Giáo xứ Đền Thánh Bác Trạch.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#fbf8f3",
+  "theme_color": "#c8161d",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "assets/img/logo-64.png",
+      "sizes": "64x64",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/img/logo-256.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
