@@ -677,6 +677,101 @@
     }, 10);
   });
 
+  /* Mục 81, 83, 84: Thẻ lật 3D Dấu đi đường / Giáo lý, Thử thách 60s & Thẻ Chứng Nhận PNG */
+  section("thuthach", "Thẻ lật & Thử thách 60s", function (p) {
+    var cards = [
+      ["Dấu đi đường: Mũi tên thẳng", "Tiếp tục đi thẳng theo hướng mũi tên chỉ."],
+      ["Dấu đi đường: Vòng tròn có chấm giữa", "Đã về đến đích / Đã hoàn thành chặng đường."],
+      ["Dấu đi đường: Chữ X gạch chéo", "Đường cấm / Không đi lối này."],
+      ["Morse: · · ·  — — —  · · ·", "Tín hiệu cấp cứu quốc tế SOS."],
+      ["Khẩu hiệu Thiếu Nhi Thánh Thể", "Cầu nguyện – Rước Lễ – Hy sinh – Làm việc tông đồ."],
+      ["Bổn mạng Phong trào TNTT", "Chúa Giêsu Kitô, Vua Vũ Trụ."],
+      ["Bổn mạng Xứ đoàn Bác Trạch", "Cha Thánh Giuse Đặng Đình Viên (lễ 21/8)."],
+      ["Nút dẹt (Square Knot)", "Dùng để nối hai đầu dây có tiết diện bằng nhau, dễ tháo."]
+    ];
+    var best = 0; try { best = +(localStorage.getItem("kn_best60") || 0); } catch (e) {}
+    p.innerHTML =
+      "<p class='kn-lead'>Bấm vào từng thẻ để xoay lật 3D ôn nhanh kiến thức, hoặc thử sức <strong>Thử thách 60 giây</strong> để nhận <strong>Thẻ Chứng Nhận Kỹ Năng</strong> tải về máy!</p>" +
+      "<div class='kn-card'><h3>Thẻ ghi nhớ lật 3D (chạm để lật)</h3><div class='kn-flash-grid'>" +
+      cards.map(function (c) {
+        return "<button type='button' class='kn-fc' aria-pressed='false'><span class='kn-fc-in'><span class='kn-fc-f'><b>" + esc(c[0]) + "</b><small>Bấm để xem đáp án ↻</small></span><span class='kn-fc-b'>" + esc(c[1]) + "</span></span></button>";
+      }).join("") + "</div></div>" +
+      "<div class='kn-card' style='margin-top:18px'><h3>Thử thách 60 giây · Kỷ lục: <b id='kn-best'>" + best + "</b> điểm</h3>" +
+      "<div id='kn-60-box'><p>Trả lời nhanh thật nhiều câu hỏi Giáo lý trong 60 giây. Đạt từ 5 câu đúng trở lên sẽ mở khóa <strong>Thẻ Chứng Nhận Kỹ Năng</strong>!</p>" +
+      "<div style='display:flex;gap:8px;flex-wrap:wrap;align-items:center'><input id='kn-cert-name' type='text' placeholder='Tên đoàn sinh in trên thẻ (vd: Giuse Minh)' style='padding:9px 12px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);min-width:240px'>" +
+      "<button type='button' class='btn' id='kn-60-start'>Bắt đầu 60 giây</button></div></div></div>";
+    $$(".kn-fc", p).forEach(function (fc) {
+      fc.addEventListener("click", function () {
+        var on = fc.classList.toggle("flipped");
+        fc.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    });
+    var box = $("#kn-60-box", p);
+    function downloadCert(name, score) {
+      var cv = document.createElement("canvas"); cv.width = 1000; cv.height = 640;
+      var ctx = cv.getContext("2d");
+      ctx.fillStyle = "#fbf8f3"; ctx.fillRect(0, 0, 1000, 640);
+      ctx.strokeStyle = "#c9972b"; ctx.lineWidth = 8; ctx.strokeRect(24, 24, 952, 592);
+      ctx.strokeStyle = "#c8161d"; ctx.lineWidth = 2; ctx.strokeRect(38, 38, 924, 564);
+      var cols = ["#f19bb2", "#79b832", "#2b3990", "#e6b800", "#5a2d17"];
+      for (var i = 0; i < 5; i++) { ctx.fillStyle = cols[i]; ctx.fillRect(38 + i * 184.8, 38, 184.8, 12); }
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#8e0e13"; ctx.font = "700 22px 'Be Vietnam Pro', sans-serif";
+      ctx.fillText("XỨ ĐOÀN TNTT GIUSE ĐẶNG ĐÌNH VIÊN · ĐỀN THÁNH BÁC TRẠCH", 500, 118);
+      ctx.fillStyle = "#1f1b17"; ctx.font = "700 46px Georgia, serif";
+      ctx.fillText("CHỨNG NHẬN KỸ NĂNG TNTT", 500, 195);
+      ctx.fillStyle = "#514940"; ctx.font = "italic 24px Georgia, serif";
+      ctx.fillText("Chúc mừng đoàn sinh", 500, 255);
+      ctx.fillStyle = "#c8161d"; ctx.font = "700 44px Georgia, serif";
+      ctx.fillText(name || "Đoàn sinh Xứ đoàn Bác Trạch", 500, 326);
+      ctx.fillStyle = "#1f1b17"; ctx.font = "600 26px 'Be Vietnam Pro', sans-serif";
+      ctx.fillText("Đã hoàn thành Thử thách 60 giây với số điểm: " + score + " câu đúng", 500, 405);
+      ctx.fillStyle = "#6c6359"; ctx.font = "500 20px 'Be Vietnam Pro', sans-serif";
+      var d = new Date();
+      ctx.fillText("Ngày " + d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear() + " · tnttbactrach.github.io", 500, 520);
+      var a = document.createElement("a");
+      a.download = "chung-nhan-ky-nang-tntt.png";
+      a.href = cv.toDataURL("image/png");
+      a.click();
+    }
+    $("#kn-60-start", p).addEventListener("click", function () {
+      var childName = ($("#kn-cert-name", p).value || "").trim() || "Đoàn sinh Bác Trạch";
+      var left = 60, score = 0, streak = 0, pool = shuffle(GL.slice()), timer = null;
+      function nextQ() {
+        if (!pool.length) pool = shuffle(GL.slice());
+        var q = pool.pop(), opts = shuffle(q[1].slice()), ans = opts.indexOf(q[1][0]);
+        box.innerHTML =
+          "<div class='kn-60-bar'><span>⏱ Còn <b id='kn-60-t'>" + left + "</b>s</span><span>Điểm: <b>" + score + "</b></span><span>Chuỗi đúng: <b>🔥 " + streak + "</b></span></div>" +
+          "<p style='font:700 18px/1.4 var(--serif);margin:12px 0'>" + esc(q[0]) + "</p>" +
+          "<div class='kn-60-opts'>" + opts.map(function (o, i) { return "<button type='button' class='btn ghost' data-i='" + i + "'>" + esc(o) + "</button>"; }).join("") + "</div>";
+        $$(".kn-60-opts button", box).forEach(function (b) {
+          b.addEventListener("click", function () {
+            if (+b.getAttribute("data-i") === ans) { score++; streak++; } else { streak = 0; }
+            nextQ();
+          });
+        });
+      }
+      function finish() {
+        clearInterval(timer);
+        if (score > best) { best = score; try { localStorage.setItem("kn_best60", String(best)); } catch (e) {} var be = $("#kn-best", p); if (be) be.textContent = best; }
+        box.innerHTML =
+          "<p style='font:700 22px/1.3 var(--serif);color:var(--red)'>Hết giờ! Bạn đạt " + score + " điểm!</p>" +
+          "<p>Đoàn sinh: <strong>" + esc(childName) + "</strong> · Kỷ lục cá nhân: <strong>" + best + "</strong></p>" +
+          "<div style='display:flex;gap:10px;flex-wrap:wrap;margin-top:14px'>" +
+          "<button type='button' class='btn' id='kn-dl-cert'>↓ Tải Thẻ Chứng Nhận (PNG)</button>" +
+          "<button type='button' class='btn ghost' id='kn-60-again'>Chơi lại 60s</button></div>";
+        $("#kn-dl-cert", box).addEventListener("click", function () { downloadCert(childName, score); if (window.__TNTT) window.__TNTT.toast("Đã tải Thẻ Chứng Nhận!"); });
+        $("#kn-60-again", box).addEventListener("click", function () { location.reload(); });
+      }
+      nextQ();
+      timer = setInterval(function () {
+        left--;
+        var te = $("#kn-60-t", box); if (te) te.textContent = left;
+        if (left <= 0) finish();
+      }, 1000);
+    });
+  });
+
   /*@@MORE@@*/
 
   /* ---------- Khung tab ---------- */

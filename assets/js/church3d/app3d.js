@@ -273,6 +273,50 @@ export async function start(root) {
   const rot = $('c3d-rotate');
   function updateRotate() { rot.setAttribute('aria-pressed', controls.autoRotate ? 'true' : 'false'); }
   rot.addEventListener('click', () => { controls.autoRotate = !controls.autoRotate; updateRotate(); invalidate(); });
+
+  // Mục 73: Đổi ánh sáng thời gian (Ban ngày / Hoàng hôn / Đêm đèn hoa)
+  const timeBtn = $('c3d-time');
+  const TOD = [
+    { key: 'day', label: '☀ Ban ngày', sky: 0xd6e4f5, gnd: 0x7d7262, hi: 1.25, sc: 0xfff0dc, si: 2.5, fog: 0xc9d8e2, bg: null, ex: 0.88, plMul: 0 },
+    { key: 'sunset', label: '🌅 Hoàng hôn', sky: 0xffb38a, gnd: 0x4d342b, hi: 0.95, sc: 0xff9452, si: 2.1, fog: 0xd99b7c, bg: 0x3b242c, ex: 0.92, plMul: 0.55 },
+    { key: 'night', label: '🌙 Đêm đèn hoa', sky: 0x1b2742, gnd: 0x12151e, hi: 0.55, sc: 0x7ea2dc, si: 0.65, fog: 0x131a2a, bg: 0x0e1424, ex: 0.98, plMul: 1.35 }
+  ];
+  let todIdx = 0;
+  function applyTod(i) {
+    todIdx = i % TOD.length;
+    const t = TOD[todIdx];
+    if (timeBtn) { timeBtn.textContent = t.label; timeBtn.dataset.tod = t.key; }
+    if (mode === 'orbit') {
+      scene.background = t.bg ? new THREE.Color(t.bg) : skyTex;
+      if (fogExt) fogExt.color.setHex(t.fog);
+      hemi.color.setHex(t.sky); hemi.groundColor.setHex(t.gnd); hemi.intensity = t.hi;
+      sun.color.setHex(t.sc); sun.intensity = t.si;
+      renderer.toneMappingExposure = t.ex;
+      pls.forEach((p) => { p.intensity = (p.userData.base || 1) * t.plMul; });
+      invalidate(4);
+    }
+  }
+  if (timeBtn) timeBtn.addEventListener('click', () => applyTod(todIdx + 1));
+
+  // Mục 76: Chụp bưu thiếp 3D (PNG Postcard)
+  const snapBtn = $('c3d-snap');
+  if (snapBtn) snapBtn.addEventListener('click', () => {
+    renderer.render(scene, camera);
+    const src = renderer.domElement;
+    const out = document.createElement('canvas');
+    out.width = src.width; out.height = src.height + 76;
+    const ctx = out.getContext('2d');
+    ctx.fillStyle = '#fbf8f3'; ctx.fillRect(0, 0, out.width, out.height);
+    ctx.drawImage(src, 0, 0);
+    ctx.fillStyle = '#c8161d'; ctx.fillRect(0, src.height, out.width, 5);
+    ctx.fillStyle = '#1f1b17'; ctx.font = '700 ' + Math.max(18, Math.round(out.width * 0.022)) + 'px Georgia, serif';
+    ctx.fillText('Đền Thánh kính Lòng Chúa Thương Xót Bác Trạch · Mô hình 3D', 24, src.height + 46);
+    const a = document.createElement('a');
+    a.download = 'buu-thiep-den-thanh-bac-trach-3d.png';
+    a.href = out.toDataURL('image/png');
+    a.click();
+    if (window.__TNTT && window.__TNTT.toast) window.__TNTT.toast('Đã lưu bưu thiếp Đền Thánh 3D!');
+  });
   // toàn màn hình (iOS: giả lập bằng CSS)
   $('c3d-fs').addEventListener('click', () => {
     const fsEl = document.fullscreenElement || document.webkitFullscreenElement;

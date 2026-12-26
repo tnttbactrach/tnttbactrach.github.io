@@ -37,6 +37,13 @@
       });
     }
 
+    /* Thanh kéo so sánh Ngày & Đêm (Mục 70) */
+    var cmp = document.getElementById("dt-compare");
+    if (cmp) {
+      var st = cmp.querySelector(".dt-cmp-stage"), rg = cmp.querySelector(".dt-cmp-range");
+      if (st && rg) rg.addEventListener("input", function () { st.style.setProperty("--pos", rg.value + "%"); });
+    }
+
     /* Mục lục: tô đậm mục đang đọc */
     var links = Array.prototype.slice.call(root.querySelectorAll(".dt-toc a[href^='#']"));
     if (!links.length || !("IntersectionObserver" in window)) return;

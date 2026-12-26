@@ -154,9 +154,57 @@
       if (I.readingsUrl) x += '<a class="link-arrow" href="' + esc(I.readingsUrl) + '" target="_blank" rel="noopener">Đọc Lời Chúa ngày ' + dm(s) + " trên Vatican News</a>";
       else x += '<p class="lc-small">Bài đọc đầy đủ được đăng trên <a href="https://www.vaticannews.va/vi/loi-chua-hang-ngay.html" target="_blank" rel="noopener">Vatican News tiếng Việt</a> khoảng vài tuần trước ngày lễ.</p>';
       x += "</div>";
-      x += '<div class="lc-actions"><button type="button" class="btn ghost" id="lc-copy">Sao chép liên kết ngày này</button></div>';
+      x += '<div class="lc-actions"><button type="button" class="btn" id="lc-card">✦ Tạo thiệp ngày lễ (PNG)</button><button type="button" class="btn ghost" id="lc-copy">Sao chép liên kết ngày này</button></div>';
       x += "</div></article>";
+      dayEl.classList.remove("lc-flip");
+      void dayEl.offsetWidth;
       dayEl.innerHTML = x;
+      dayEl.classList.add("lc-flip");
+      $("#lc-card", dayEl).addEventListener("click", function () {
+        var cv = document.createElement("canvas");
+        cv.width = 1080; cv.height = 1080;
+        var ctx = cv.getContext("2d");
+        ctx.fillStyle = "#fbf8f3"; ctx.fillRect(0, 0, 1080, 1080);
+        ctx.fillStyle = I.colorHex || "#c8161d"; ctx.fillRect(0, 0, 1080, 34);
+        ctx.strokeStyle = "#d8cdbd"; ctx.lineWidth = 4; ctx.strokeRect(46, 70, 988, 964);
+        ctx.fillStyle = "#8e0e13"; ctx.font = "700 26px 'Be Vietnam Pro', sans-serif";
+        ctx.fillText("LỊCH PHỤNG VỤ · XỨ ĐOÀN TNTT BÁC TRẠCH", 92, 148);
+        ctx.fillStyle = "#1f1b17"; ctx.font = "700 132px Georgia, serif";
+        ctx.fillText(String(d.getDate()), 92, 300);
+        ctx.font = "600 32px 'Be Vietnam Pro', sans-serif"; ctx.fillStyle = "#514940";
+        ctx.fillText(I.weekdayName + ", " + dmy(s), 260, 232);
+        ctx.fillText("Âm lịch: " + I.lunar.long, 260, 282);
+        ctx.fillStyle = I.colorHex || "#c8161d"; ctx.beginPath(); ctx.arc(276, 330, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#514940"; ctx.font = "600 26px 'Be Vietnam Pro', sans-serif";
+        ctx.fillText(I.seasonName + " · Màu " + lc(I.colorName) + " · Năm " + I.sundayCycle, 302, 339);
+        ctx.strokeStyle = "#c9972b"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(92, 386); ctx.lineTo(988, 386); ctx.stroke();
+        function wrapText(text, x0, y0, maxW, lineH, maxLines) {
+          var words = String(text || "").split(/\s+/), line = "", y = y0, lines = 0;
+          for (var i = 0; i < words.length; i++) {
+            var test = line ? line + " " + words[i] : words[i];
+            if (ctx.measureText(test).width > maxW && line) {
+              ctx.fillText(line, x0, y); line = words[i]; y += lineH; lines++;
+              if (lines >= maxLines) return y;
+            } else line = test;
+          }
+          if (line) { ctx.fillText(line, x0, y); y += lineH; }
+          return y;
+        }
+        ctx.fillStyle = "#1f1b17"; ctx.font = "700 54px Georgia, serif";
+        var ny = wrapText(main.name, 92, 468, 896, 68, 4);
+        ctx.fillStyle = "#514940"; ctx.font = "italic 400 30px Georgia, serif";
+        var desc = main.bio || (I.saint && I.saint.bio) || (I.readings && I.readings.gospel ? "Tin Mừng: " + I.readings.gospel : "Cầu nguyện · Rước Lễ · Hy sinh · Làm việc tông đồ");
+        wrapText(desc, 92, ny + 32, 896, 46, 6);
+        var cols = ["#f19bb2", "#79b832", "#2b3990", "#e6b800", "#5a2d17"];
+        for (var ci = 0; ci < 5; ci++) { ctx.fillStyle = cols[ci]; ctx.fillRect(92 + ci * 179, 920, 179, 10); }
+        ctx.fillStyle = "#6c6359"; ctx.font = "600 24px 'Be Vietnam Pro', sans-serif";
+        ctx.fillText("Xứ Đoàn TNTT Giuse Đặng Đình Viên · tnttbactrach.github.io", 92, 978);
+        var a = document.createElement("a");
+        a.download = "thiep-phung-vu-" + s + ".png";
+        a.href = cv.toDataURL("image/png");
+        a.click();
+        T.toast("Đã tạo và tải thiệp ngày lễ " + dmy(s));
+      });
       $("#lc-copy", dayEl).addEventListener("click", function () {
         var link = location.href.split("?")[0].split("#")[0] + "?d=" + s;
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(function () { T.toast("Đã sao chép liên kết ngày " + dmy(s)); }, function () { T.toast(link); });
